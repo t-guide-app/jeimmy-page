@@ -2,62 +2,71 @@
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 280px; }
 main { width: min(100%, 1024px); margin-inline: auto; }
+@font-face {
+  font-family: "DM Serif Display";
+  src: url("fonts/dm-serif-display.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
 .site-header {
-  display: grid;
-  grid-template-columns: 36% minmax(0, 1fr);
-  width: min(100%, 1024px);
-  min-height: clamp(136px, 29vw, 280px);
-  margin-inline: auto;
-  background: radial-gradient(ellipse at 90% 0%, #216763, transparent 75%), #122d36;
-  border-bottom: 1px solid #3f6869;
-}
-.site-portrait {
   position: relative;
-  background: #217f81;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  width: min(100%, 1024px);
+  min-height: clamp(112px, 33.333vw, 294px);
+  margin-inline: auto;
+  overflow: hidden;
+  background: #07454d;
 }
-.site-portrait img {
+.site-banner {
   position: absolute;
+  z-index: -2;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 17%;
+  object-position: center 14%;
+}
+.site-header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(5 29 38 / 43%), rgb(5 29 38 / 12%) 48%, transparent 64%);
+  pointer-events: none;
 }
 .site-brand {
+  justify-self: start;
   display: grid;
-  place-content: center;
-  gap: clamp(6px, 1.4vw, 16px);
-  padding: clamp(8px, 3vw, 32px);
-  text-align: center;
+  justify-items: center;
+  gap: clamp(3px, .75vw, 10px);
+  margin-inline-start: clamp(13px, 5vw, 58px);
+  padding-block: 10px;
 }
-.site-name {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: clamp(4px, 1vw, 14px);
-  color: #ffb6c0;
-  font-size: clamp(12px, 2.7vw, 30px);
-  font-weight: 750;
-}
-.site-name h1 {
+.site-brand h1 {
   margin: 0;
   color: #fff3e9;
-  font-size: clamp(19px, 5.65vw, 64px);
-  font-weight: 850;
-  letter-spacing: -.055em;
-  line-height: 1.1;
+  font-family: "DM Serif Display", Georgia, serif;
+  font-size: clamp(20px, 6.4vw, 72px);
+  font-weight: 400;
+  letter-spacing: -.025em;
+  line-height: 1;
+  text-shadow: 0 2px 12px rgb(1 28 34 / 72%);
+  white-space: nowrap;
 }
+.site-brand h1 span { color: #ffd1c2; }
 .site-hearts {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: .45em;
+  gap: .42em;
   color: #ffb6c0;
-  font-size: clamp(15px, 2.65vw, 28px);
-  line-height: 1.1;
+  font-size: clamp(12px, 2.2vw, 23px);
+  line-height: 1.15;
 }
 .site-hearts span:first-child { transform: rotate(-15deg); }
-.site-hearts span:nth-child(2) { color: #ff8da5; font-size: 1.3em; }
+.site-hearts span:nth-child(2) { color: #ff8da5; font-size: 1.32em; }
 .site-hearts span:last-child { transform: rotate(15deg); }
 .toolbar { padding: 24px 24px 18px; background: #17191e; }
 .eyebrow { color: #ff6065; font-size: 11px; font-weight: 800; letter-spacing: .16em; }
