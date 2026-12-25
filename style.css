@@ -68,6 +68,28 @@ main { width: min(100%, 1024px); margin-inline: auto; }
 .site-hearts span:first-child { transform: rotate(-15deg); }
 .site-hearts span:nth-child(2) { color: #ff8da5; font-size: 1.32em; }
 .site-hearts span:last-child { transform: rotate(15deg); }
+.video-section {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: clamp(16px, 3vw, 28px);
+  background: #17191e;
+  border-bottom: 1px solid #373941;
+}
+.video-section h2 {
+  width: min(100%, 460px);
+  margin: 0;
+  font-size: clamp(19px, 3.2vw, 26px);
+  line-height: 1.2;
+}
+.video-section video {
+  display: block;
+  width: min(100%, 460px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  background: #101115;
+}
 .toolbar { padding: 24px 24px 18px; background: #17191e; }
 .eyebrow { color: #ff6065; font-size: 11px; font-weight: 800; letter-spacing: .16em; }
 .intro h2 { font-size: clamp(17px, 3.5vw, 24px); font-weight: 650; letter-spacing: -.025em; margin: 7px 0 18px; }
@@ -96,4 +118,4 @@ summary { cursor: pointer; font-size: 14px; }
 .subtitle { position: fixed; z-index: 20; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: min(880px, calc(100vw - 28px)); padding: 14px 22px; border: 1px solid rgb(255 255 255 / 28%); border-radius: 12px; background: rgb(10 11 15 / 94%); color: #fff; box-shadow: 0 8px 32px rgb(0 0 0 / 45%); font-size: clamp(18px, 2.4vw, 28px); font-weight: 650; line-height: 1.4; text-align: center; overflow-wrap: anywhere; pointer-events: none; }
 .subtitle[hidden] { display: none; }
 @media (max-width: 480px) { .toolbar { padding: 19px 14px 14px; } .controls { gap: 8px; } .controls button { padding-inline: 12px; } .tempo { margin-left: 0; } footer { padding-inline: 14px; } }
-@media print { .site-header, .toolbar, footer, .subtitle { display: none; } :root { background: white; } main { width: 100%; } }
+@media print { .site-header, .video-section, .toolbar, footer, .subtitle { display: none; } :root { background: white; } main { width: 100%; } }
