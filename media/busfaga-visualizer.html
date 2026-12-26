@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BUSFAGA: BAUSTELLE CLEAR // 170 BPM Lyric Visualizer</title>
+
+  <!-- Tailwind CSS -->
+  <link rel="stylesheet" href="busfaga-visualizer.css">
+
+  <!-- Industrial & Stencil Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-asphalt: #07080a;
+      --rasta-green: #00ff66;
+      --hazard-gold: #ffcc00;
+      --rasta-red: #ff1e42;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-asphalt);
+      color: #f8fafc;
+      font-family: 'Chakra Petch', sans-serif;
+      user-select: none;
+    }
+
+    .font-stencil {
+      font-family: 'Black Ops One', cursive;
+      letter-spacing: 0.03em;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Hazard Stripes (German Autobahn Baustelle) */
+    .hazard-bar {
+      background: repeating-linear-gradient(
+        -45deg,
+        #ffcc00,
+        #ffcc00 18px,
+        #111317 18px,
+        #111317 36px
+      );
+      background-size: 51px 51px;
+      animation: hazardScroll 0.7058s linear infinite; /* Synced to 170 BPM (2 beats) */
+      transition: filter 0.08s ease-out, opacity 0.08s ease-out;
+    }
+
+    @keyframes hazardScroll {
+      0% { background-position: 0 0; }
+      100% { background-position: 51px 0; }
+    }
+
+    .hazard-pulse {
+      filter: brightness(1.45) drop-shadow(0 0 12px rgba(255, 204, 0, 0.85));
+    }
+
+    /* Screen Shake for BOOYAKA */
+    @keyframes screenShake {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+      15% { transform: translate(-8px, 5px) rotate(-0.8deg) scale(1.015); }
+      30% { transform: translate(8px, -6px) rotate(0.8deg) scale(1.02); }
+      45% { transform: translate(-6px, -4px) rotate(-0.5deg) scale(1.01); }
+      60% { transform: translate(6px, 4px) rotate(0.5deg) scale(1.005); }
+      80% { transform: translate(-3px, 2px) rotate(-0.2deg) scale(1); }
+      100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    }
+
+    .shake-active {
+      animation: screenShake 0.28s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Booyaka Kinetic Word Burst */
+    @keyframes booyakaPop {
+      0% { transform: scale(1) skewX(0deg); }
+      30% { transform: scale(1.38) skewX(-6deg); }
+      65% { transform: scale(1.12) skewX(3deg); }
+      100% { transform: scale(1.18) skewX(0deg); }
+    }
+
+    .word-span {
+      display: inline-block;
+      margin: 0 0.16em;
+      transition: transform 0.09s cubic-bezier(0.22, 1, 0.36, 1), color 0.09s ease, text-shadow 0.09s ease, opacity 0.12s ease;
+      opacity: 0.42;
+      color: #cbd5e1;
+    }
+
+    .word-span.word-past {
+      opacity: 0.88;
+      color: #f8fafc;
+    }
+
+    .word-span.word-active {
+      opacity: 1;
+      color: #ffcc00;
+      transform: scale(1.12);
+      text-shadow: 0 0 18px rgba(255, 204, 0, 0.85), 0 0 36px rgba(255, 204, 0, 0.35);
+    }
+
+    .word-span.word-booyaka {
+      opacity: 1;
+      color: #00ff66 !important;
+      animation: booyakaPop 0.26s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+      text-shadow:
+        0 0 14px rgba(0, 255, 102, 0.95),
+        0 0 32px rgba(255, 204, 0, 0.85),
+        4px 4px 0px #ff1e42;
+    }
+
+    /* Scanline / CRT gritty underground overlay */
+    .scanlines {
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0),
+        rgba(255, 255, 255, 0) 50%,
+        rgba(0, 0, 0, 0.22) 50%,
+        rgba(0, 0, 0, 0.22)
+      );
+      background-size: 100% 4px;
+      pointer-events: none;
+    }
+
+    /* Neon Flash Overlay */
+    #neonFlash {
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease-out;
+    }
+
+    /* Custom Range Scrubber */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffcc00;
+      border: 2px solid #07080a;
+      box-shadow: 0 0 10px rgba(255, 204, 0, 0.9);
+      margin-top: -4px;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.25);
+    }
+
+    /* Breakdown Glitch Effect */
+    @keyframes breakdownPulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 16px rgba(255, 204, 0, 0.6)); }
+      50% { transform: scale(1.04); filter: drop-shadow(0 0 28px rgba(0, 255, 102, 0.85)); }
+    }
+
+    .breakdown-animate {
+      animation: breakdownPulse 0.3529s ease-in-out infinite; /* 170 BPM */
+    }
+  </style>
+</head>
+<body class="relative w-full h-full overflow-hidden bg-[#07080a]">
+
+  <!-- Main Stage Wrapper (receives screen shake on BOOYAKA) -->
+  <div id="stage" class="relative w-full h-full flex flex-col justify-between overflow-hidden">
+
+    <!-- Full-Viewport Canvas Visualizer -->
+    <canvas id="visualizerCanvas" class="absolute inset-0 w-full h-full z-0"></canvas>
+
+    <!-- Subtle Gritty Scanlines -->
+    <div class="scanlines absolute inset-0 z-10 opacity-45"></div>
+
+    <!-- Neon Flash Overlay (triggered on BOOYAKA) -->
+    <div id="neonFlash" class="absolute inset-0 z-20"></div>
+
+    <!-- Top Baustelle Hazard Stripe -->
+    <div id="topHazard" class="hazard-bar relative z-30 w-full h-2.5 sm:h-3 shrink-0 border-b border-black/80"></div>
+
+    <!-- Top HUD Bar -->
+    <header id="topHud" class="relative z-30 w-full px-3 sm:px-6 pt-3 sm:pt-4 flex items-center justify-between gap-2 transition-opacity duration-300">
+      <!-- Left: Section Badge + Track Title -->
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div id="sectionBadge" class="px-2.5 sm:px-3.5 py-1 rounded-md bg-amber-400 text-black font-bold text-xs sm:text-sm tracking-widest uppercase shadow-[0_0_14px_rgba(255,204,0,0.5)] shrink-0">
+          INTRO
+        </div>
+        <div class="truncate">
+          <div class="font-stencil text-sm sm:text-lg tracking-wider text-white/95 truncate">
+            BUSFAGA: <span class="text-amber-400">BAUSTELLE CLEAR</span>
+          </div>
+          <div id="audioStatus" class="text-[10px] sm:text-xs font-mono-tech text-emerald-400/90 uppercase tracking-wider truncate">
+            TRACK AUDIO READY
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live 170 BPM Pulse + HUD Toggle -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div class="flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-black/65 border border-white/15 backdrop-blur-md">
+          <span id="bpmDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#00ff66] transition-transform duration-75"></span>
+          <span class="font-mono-tech text-xs sm:text-sm font-bold text-white tracking-wider">170 BPM</span>
+        </div>
+        <button id="toggleHudBtn" title="Toggle HUD (H)" class="p-2 rounded-lg bg-black/65 hover:bg-white/15 border border-white/15 text-white/80 hover:text-white transition text-xs font-mono-tech uppercase">
+          HUD
+        </button>
+      </div>
+    </header>
+
+    <!-- Center Kinetic Typography Arena -->
+    <main class="relative z-30 flex-1 flex flex-col items-center justify-center px-4 sm:px-10 text-center pointer-events-none">
+      <!-- Standard Lyric Display -->
+      <div id="lyricContainer" class="w-full max-w-5xl flex flex-col items-center justify-center gap-4 sm:gap-6">
+        <!-- Active Lyric Line -->
+        <div id="activeLine" class="font-stencil text-3xl sm:text-5xl md:text-6xl lg:text-7xl leading-tight sm:leading-snug tracking-wide drop-shadow-[0_6px_24px_rgba(0,0,0,0.95)] min-h-[3.5rem] sm:min-h-[5.5rem] flex flex-wrap items-center justify-center">
+          <span class="text-amber-400/90">PRESS PLAY TO START</span>
+        </div>
+
+        <!-- Upcoming Line Preview -->
+        <div id="nextLine" class="text-sm sm:text-lg md:text-xl font-bold uppercase tracking-widest text-white/45 max-w-3xl px-4 py-1.5 rounded-lg bg-black/40 border border-white/10 backdrop-blur-sm transition-all duration-200">
+          NEXT: AYO BOOYAKA BOOYAKA SOUND SYSTEM READY
+        </div>
+      </div>
+
+      <!-- Instrumental Breakdown Graphic (112.9s - 146.8s) -->
+      <div id="breakdownContainer" class="hidden w-full max-w-4xl flex-col items-center justify-center gap-4">
+        <div class="px-4 py-1 rounded bg-red-600/90 text-white font-mono-tech text-xs sm:text-sm font-bold tracking-[0.25em] uppercase shadow-[0_0_20px_rgba(255,30,66,0.8)]">
+          WARNING // HEAVY SUB-BASS ZONE
+        </div>
+        <div class="breakdown-animate font-stencil text-3xl sm:text-5xl md:text-6xl lg:text-7xl text-amber-400 leading-tight drop-shadow-[0_0_25px_rgba(255,204,0,0.65)]">
+          SOUND SYSTEM BREAKDOWN
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3 font-mono-tech text-sm sm:text-xl font-bold tracking-widest">
+          <span class="px-3 py-1 rounded bg-emerald-500/20 border border-emerald-400/60 text-emerald-300">170 BPM</span>
+          <span class="text-white/40">//</span>
+          <span class="px-3 py-1 rounded bg-amber-500/20 border border-amber-400/60 text-amber-300">BAUSTELLE CLEAR</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom HUD Control Bar -->
+    <footer id="bottomHud" class="relative z-30 w-full px-3 sm:px-6 pb-3 sm:pb-4 transition-all duration-300">
+      <div class="max-w-5xl mx-auto rounded-2xl bg-black/80 border border-white/15 backdrop-blur-xl p-3 sm:p-4 shadow-[0_12px_40px_rgba(0,0,0,0.8)] flex flex-col gap-3">
+
+        <!-- Timeline Scrubber + Section Markers -->
+        <div class="flex flex-col gap-1.5">
+          <div class="relative w-full flex items-center">
+            <!-- Section Marker Ticks -->
+            <div id="sectionMarkers" class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-2 pointer-events-none rounded-full overflow-hidden"></div>
+            <input id="timelineScrubber" type="range" min="0" max="180" step="0.05" value="0" class="relative z-10 w-full" aria-label="Track Timeline" />
+          </div>
+          <div class="flex items-center justify-between text-[11px] sm:text-xs font-mono-tech text-white/65">
+            <span id="currentTimeDisplay">0:00</span>
+            <span id="scrubberSectionHint" class="text-amber-400/90 uppercase tracking-wider">INTRO</span>
+            <span>3:00</span>
+          </div>
+        </div>
+
+        <!-- Buttons Row -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- Playback Controls -->
+          <div class="flex items-center gap-2">
+            <button id="playPauseBtn" class="px-4 sm:px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-black font-bold text-xs sm:text-sm uppercase tracking-wider shadow-[0_0_16px_rgba(255,204,0,0.45)] transition flex items-center gap-2">
+              <span id="playIcon">▶</span>
+              <span id="playText">Play</span>
+            </button>
+            <button id="restartBtn" class="px-3 sm:px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white font-bold text-xs sm:text-sm uppercase tracking-wider border border-white/10 transition" title="Restart Track">
+              ↺ Restart
+            </button>
+          </div>
+
+          <!-- Sync Nudge & Audio Loader -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center rounded-xl bg-white/5 border border-white/10 p-0.5">
+              <button id="nudgeBackBtn" class="px-2.5 py-2 rounded-lg hover:bg-white/15 active:scale-95 text-xs font-mono-tech text-white/90 transition" title="Nudge back 0.5s">
+                -0.5s
+              </button>
+              <span class="px-1.5 text-[10px] font-mono-tech text-white/40 uppercase hidden sm:inline">SYNC</span>
+              <button id="nudgeForwardBtn" class="px-2.5 py-2 rounded-lg hover:bg-white/15 active:scale-95 text-xs font-mono-tech text-white/90 transition" title="Nudge forward 0.5s">
+                +0.5s
+              </button>
+            </div>
+
+            <label for="audioFileInput" class="cursor-pointer px-3 sm:px-3.5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 active:scale-95 border border-emerald-400/50 text-emerald-300 font-bold text-xs sm:text-sm uppercase tracking-wider transition flex items-center gap-1.5">
+              <span>♫</span>
+              <span>Load Audio</span>
+            </label>
+            <input id="audioFileInput" type="file" accept="audio/mp3,audio/wav,audio/ogg,audio/mpeg,audio/*" class="hidden" />
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Bottom Baustelle Hazard Stripe -->
+    <div id="bottomHazard" class="hazard-bar relative z-30 w-full h-2.5 sm:h-3 shrink-0 border-t border-black/80"></div>
+
+    <!-- Floating Toast Notification (No alert()) -->
+    <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-black/90 border border-amber-400/60 text-amber-300 font-mono-tech text-xs sm:text-sm shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300">
+      Notification
+    </div>
+  </div>
+
+  <!-- Hidden HTML5 Audio Element for Loaded Track -->
+  <audio id="audioPlayer" src="busfaga-baustelle-clear.mp4" preload="metadata" crossorigin="anonymous"></audio>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. TRACK CONSTANTS & EXACT 180.0s TIMELINE
+      // =========================================================================
+      const TRACK_DURATION = 180.0;
+      const BPM = 170;
+      const BEAT_DURATION = 60 / BPM; // ~0.35294s per beat
+
+      const SECTIONS = [
+        {
+          name: 'INTRO',
+          start: 0.0,
+          end: 11.3,
+          color: '#00ff66',
+          lines: [
+            'Ayo booyaka booyaka sound system ready',
+            'Check de list check de phonetic speed',
+            'Busfaga in de place we go',
+            'Wicked and wild listen dis sound'
+          ]
+        },
+        {
+          name: 'VERSE 1',
+          start: 11.3,
+          end: 33.9,
+          color: '#ffcc00',
+          lines: [
+            'Sain fagad hat svai rador on de street',
+            'Fagband is nass bas ist nisht clear',
+            'We fahre fast fashainconlide liche legte bitt',
+            'Libo fagaste vikammon an bold bitt fasten',
+            'Faregist fareziste sint zioc buckim now go',
+            'De busfaga fiat din bos through de city',
+            'Ablagt de bus fahrt gleash ab run fast',
+            'Dic baushtelle is unbefabar zion kilomte lang'
+          ]
+        },
+        {
+          name: 'CHORUS',
+          start: 33.9,
+          end: 56.5,
+          color: '#ff1e42',
+          lines: [
+            'Booyaka booyaka busfaga ride',
+            'Booyaka booyaka ausfaht speed',
+            'Booyaka booyaka fartzoig run',
+            'Booyaka booyaka baustelle stop',
+            'Booyaka booyaka busfaga ride',
+            'Booyaka booyaka ausfaht speed',
+            'Booyaka booyaka fartzoig run',
+            'Booyaka booyaka baustelle stop'
+          ]
+        },
+        {
+          name: 'BRIDGE',
+          start: 56.5,
+          end: 67.8,
+          color: '#00ff66',
+          lines: [
+            'Dic shlroase is unbefabar no escape',
+            'Fagband is nass we no slow down',
+            'Autot und busse sind fartzoige now',
+            'Vic neimen de nexten ausfaht clear'
+          ]
+        },
+        {
+          name: 'VERSE 2',
+          start: 67.8,
+          end: 90.3,
+          color: '#ffcc00',
+          lines: [
+            'Sain fagad hat svai rador on de street',
+            'Fagband is nass bas ist nisht clear',
+            'We fahre fast fashainconlide liche legte bitt',
+            'Libo fagaste vikammon an bold bitt fasten',
+            'Faregist fareziste sint zioc buckim now go',
+            'De busfaga fiat din bos through de city',
+            'Ablagt de bus fahrt gleash ab run fast',
+            'Dic baushtelle is unbefabar zion kilomte lang'
+          ]
+        },
+        {
+          name: 'CHORUS',
+          start: 90.3,
+          end: 112.9,
+          color: '#ff1e42',
+          lines: [
+            'Booyaka booyaka busfaga ride',
+            'Booyaka booyaka ausfaht speed',
+            'Booyaka booyaka fartzoig run',
+            'Booyaka booyaka baustelle stop',
+            'Booyaka booyaka busfaga ride',
+            'Booyaka booyaka ausfaht speed',
+            'Booyaka booyaka fartzoig run',
+            'Booyaka booyaka baustelle stop'
+          ]
+        },
+        {
+          name: 'INSTRUMENTAL BREAK',
+          start: 112.9,
+          end: 146.8,
+          color: '#ffcc00',
+          isInstrumental: true,
+          lines: []
+        },
+        {
+          name: 'PRE-CHORUS',
+          start: 146.8,
+          end: 158.1,
+          color: '#00ff66',
+          lines: [
+            'Dic shlroase is unbefabar no escape',
+            'Fagband is nass we no slow down',
+            'Autot und busse sind fartzoige now',
+            'Vic neimen de nexten ausfaht clear'
+          ]
+        },
+        {
+          name: 'OUTRO',
+          start: 158.1,
+          end: 180.0,
+          color: '#ff1e42',
+          lines: [
+            'Booyaka booyaka busfaga ride',
+            'Fagad speed and de fahrtzoig run',
+            'We clear de road no baustelle stop',
+            'Ausfaht reached and de sound is done'
+          ]
+        }
+      ];
+
+      // Flatten all timed lyric lines for fast lookup
+      const TIMED_LINES = [];
+      SECTIONS.forEach((sec) => {
+        if (!sec.lines || sec.lines.length === 0) return;
+        const secDur = sec.end - sec.start;
+        const lineDur = secDur / sec.lines.length;
+        sec.lines.forEach((text, idx) => {
+          TIMED_LINES.push({
+            section: sec.name,
+            text: text,
+            words: text.split(' '),
+            start: sec.start + idx * lineDur,
+            end: sec.start + (idx + 1) * lineDur
+          });
+        });
+      });
+
+      // =========================================================================
+      // 2. DOM REFERENCES
+      // =========================================================================
+      const stage = document.getElementById('stage');
+      const canvas = document.getElementById('visualizerCanvas');
+      const ctx = canvas.getContext('2d');
+      const neonFlash = document.getElementById('neonFlash');
+      const topHazard = document.getElementById('topHazard');
+      const bottomHazard = document.getElementById('bottomHazard');
+      const topHud = document.getElementById('topHud');
+      const bottomHud = document.getElementById('bottomHud');
+      const sectionBadge = document.getElementById('sectionBadge');
+      const audioStatus = document.getElementById('audioStatus');
+      const bpmDot = document.getElementById('bpmDot');
+      const toggleHudBtn = document.getElementById('toggleHudBtn');
+
+      const lyricContainer = document.getElementById('lyricContainer');
+      const activeLineEl = document.getElementById('activeLine');
+      const nextLineEl = document.getElementById('nextLine');
+      const breakdownContainer = document.getElementById('breakdownContainer');
+
+      const timelineScrubber = document.getElementById('timelineScrubber');
+      const sectionMarkers = document.getElementById('sectionMarkers');
+      const currentTimeDisplay = document.getElementById('currentTimeDisplay');
+      const scrubberSectionHint = document.getElementById('scrubberSectionHint');
+
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const playIcon = document.getElementById('playIcon');
+      const playText = document.getElementById('playText');
+      const restartBtn = document.getElementById('restartBtn');
+      const nudgeBackBtn = document.getElementById('nudgeBackBtn');
+      const nudgeForwardBtn = document.getElementById('nudgeForwardBtn');
+      const audioFileInput = document.getElementById('audioFileInput');
+      const audioPlayer = document.getElementById('audioPlayer');
+      const toastBox = document.getElementById('toastBox');
+
+      // =========================================================================
+      // 3. STATE & WEB AUDIO API
+      // =========================================================================
+      let isPlaying = false;
+      let currentTime = 0.0;
+      let lastFrameTime = performance.now();
+      let hudHidden = false;
+
+      // Audio Mode State
+      let hasLoadedAudio = Boolean(audioPlayer.getAttribute('src'));
+      let audioCtx = null;
+      let analyser = null;
+      let sourceNode = null;
+      let freqData = null;
+
+      // Tracking for kinetic triggers
+      let lastRenderedLineIndex = -2;
+      let lastActiveWordKey = '';
+      let lastBeatIndex = -1;
+      let booyakaColorIndex = 0;
+
+      // Canvas Visuals State
+      let particles = [];
+      let roadOffset = 0;
+      let rings = [];
+
+      // =========================================================================
+      // 4. HELPER UTILITIES
+      // =========================================================================
+      function formatTime(sec) {
+        const clamped = Math.max(0, Math.min(TRACK_DURATION, sec));
+        const m = Math.floor(clamped / 60);
+        const s = Math.floor(clamped % 60);
+        return `${m}:${s < 10 ? '0' : ''}${s}`;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastBox.textContent = msg;
+        toastBox.style.opacity = '1';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBox.style.opacity = '0';
+        }, 2200);
+      }
+
+      function buildSectionMarkers() {
+        sectionMarkers.innerHTML = '';
+        SECTIONS.forEach((sec) => {
+          const leftPct = (sec.start / TRACK_DURATION) * 100;
+          const widthPct = ((sec.end - sec.start) / TRACK_DURATION) * 100;
+          const seg = document.createElement('div');
+          seg.style.position = 'absolute';
+          seg.style.left = `${leftPct}%`;
+          seg.style.width = `${widthPct}%`;
+          seg.style.height = '100%';
+          seg.style.backgroundColor = sec.color;
+          seg.style.opacity = sec.isInstrumental ? '0.55' : '0.28';
+          seg.style.borderRight = '2px solid #07080a';
+          sectionMarkers.appendChild(seg);
+        });
+      }
+
+      // =========================================================================
+      // 5. BOOYAKA KINETIC BURST & PARTICLE SYSTEM
+      // =========================================================================
+      function spawnParticles(count, burstSpeed, palette) {
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = (Math.random() * 0.7 + 0.3) * burstSpeed;
+          particles.push({
+            x: cx + (Math.random() - 0.5) * 80,
+            y: cy + (Math.random() - 0.5) * 40,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: Math.random() * 5 + 2,
+            life: 1.0,
+            decay: Math.random() * 0.025 + 0.015,
+            color: palette[Math.floor(Math.random() * palette.length)]
+          });
+        }
+      }
+
+      function triggerBooyakaEffect() {
+        // Screen shake
+        stage.classList.remove('shake-active');
+        void stage.offsetWidth; // Force reflow
+        stage.classList.add('shake-active');
+
+        // Neon flash cycling Rasta/Baustelle colors
+        const flashColors = [
+          'radial-gradient(circle, rgba(0,255,102,0.38) 0%, rgba(0,255,102,0) 70%)',
+          'radial-gradient(circle, rgba(255,204,0,0.42) 0%, rgba(255,204,0,0) 70%)',
+          'radial-gradient(circle, rgba(255,30,66,0.42) 0%, rgba(255,30,66,0) 70%)'
+        ];
+        neonFlash.style.background = flashColors[booyakaColorIndex % flashColors.length];
+        booyakaColorIndex++;
+        neonFlash.style.opacity = '1';
+        setTimeout(() => {
+          neonFlash.style.opacity = '0';
+        }, 120);
+
+        // Massive particle burst & shockwave ring
+        spawnParticles(45, 14, ['#00ff66', '#ffcc00', '#ff1e42', '#ffffff']);
+        rings.push({
+          radius: 30,
+          maxRadius: Math.max(canvas.width, canvas.height) * 0.65,
+          alpha: 0.95,
+          color: '#00ff66',
+          lineWidth: 6
+        });
+      }
+
+      // =========================================================================
+      // 6. WEB AUDIO API INTEGRATION
+      // =========================================================================
+      function initWebAudio() {
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContextClass();
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 256;
+            analyser.smoothingTimeConstant = 0.72;
+            freqData = new Uint8Array(analyser.frequencyBinCount);
+
+            sourceNode = audioCtx.createMediaElementSource(audioPlayer);
+            sourceNode.connect(analyser);
+            analyser.connect(audioCtx.destination);
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+        } catch (err) {
+          console.error('Web Audio initialization error:', err);
+          showToast('Audio analyzer fallback active');
+        }
+      }
+
+      audioFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        try {
+          const objectUrl = URL.createObjectURL(file);
+          audioPlayer.src = objectUrl;
+          audioPlayer.load();
+          hasLoadedAudio = true;
+          initWebAudio();
+
+          audioStatus.textContent = `LIVE AUDIO: ${file.name.slice(0, 28).toUpperCase()}`;
+          audioStatus.classList.remove('text-emerald-400/90');
+          audioStatus.classList.add('text-amber-400');
+
+          seekTo(0);
+          playTrack();
+          showToast(`Loaded: ${file.name}`);
+        } catch (err) {
+          console.error('Error loading audio file:', err);
+          showToast('Could not load audio file');
+        }
+      });
+
+      audioPlayer.addEventListener('ended', () => {
+        pauseTrack();
+        currentTime = TRACK_DURATION;
+      });
+
+      // =========================================================================
+      // 7. PLAYBACK CONTROLS
+      // =========================================================================
+      function playTrack() {
+        if (currentTime >= TRACK_DURATION - 0.1) {
+          currentTime = 0;
+        }
+        isPlaying = true;
+        lastFrameTime = performance.now();
+        playIcon.textContent = '❚❚';
+        playText.textContent = 'Pause';
+
+        if (hasLoadedAudio) {
+          initWebAudio();
+          audioPlayer.currentTime = currentTime;
+          audioPlayer.play().catch((err) => {
+            if (err.name !== 'AbortError') {
+              pauseTrack();
+              showToast('Could not play audio');
+            }
+          });
+        }
+      }
+
+      function pauseTrack() {
+        isPlaying = false;
+        playIcon.textContent = '▶';
+        playText.textContent = 'Play';
+        if (hasLoadedAudio) {
+          audioPlayer.pause();
+        }
+      }
+
+      function togglePlay() {
+        if (isPlaying) pauseTrack();
+        else playTrack();
+      }
+
+      function seekTo(timeSec) {
+        currentTime = Math.max(0, Math.min(TRACK_DURATION, timeSec));
+        timelineScrubber.value = currentTime;
+        currentTimeDisplay.textContent = formatTime(currentTime);
+        if (hasLoadedAudio) {
+          audioPlayer.currentTime = currentTime;
+        }
+        lastRenderedLineIndex = -2;
+        lastActiveWordKey = '';
+        updateLyricsUI(currentTime);
+      }
+
+      playPauseBtn.addEventListener('click', togglePlay);
+      restartBtn.addEventListener('click', () => {
+        seekTo(0);
+        playTrack();
+        showToast('Restarted // 0:00');
+      });
+
+      nudgeBackBtn.addEventListener('click', () => {
+        seekTo(currentTime - 0.5);
+        showToast('Sync Nudge: -0.5s');
+      });
+
+      nudgeForwardBtn.addEventListener('click', () => {
+        seekTo(currentTime + 0.5);
+        showToast('Sync Nudge: +0.5s');
+      });
+
+      timelineScrubber.addEventListener('input', (e) => {
+        seekTo(parseFloat(e.target.value));
+      });
+
+      toggleHudBtn.addEventListener('click', () => {
+        hudHidden = !hudHidden;
+        bottomHud.style.opacity = hudHidden ? '0' : '1';
+        bottomHud.style.pointerEvents = hudHidden ? 'none' : 'auto';
+        bottomHud.style.transform = hudHidden ? 'translateY(24px)' : 'translateY(0)';
+        toggleHudBtn.textContent = hudHidden ? 'SHOW HUD' : 'HUD';
+      });
+
+      // Keyboard Shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          togglePlay();
+        } else if (e.code === 'ArrowLeft') {
+          seekTo(currentTime - 0.5);
+        } else if (e.code === 'ArrowRight') {
+          seekTo(currentTime + 0.5);
+        } else if (e.key === 'h' || e.key === 'H') {
+          toggleHudBtn.click();
+        }
+      });
+
+      // =========================================================================
+      // 8. LYRIC & SECTION ENGINE
+      // =========================================================================
+      function getCurrentSection(t) {
+        for (let i = 0; i < SECTIONS.length; i++) {
+          if (t >= SECTIONS[i].start && t < SECTIONS[i].end) {
+            return SECTIONS[i];
+          }
+        }
+        return SECTIONS[SECTIONS.length - 1];
+      }
+
+      function updateLyricsUI(t) {
+        const sec = getCurrentSection(t);
+
+        // Update Section Badge & Scrubber Hint
+        sectionBadge.textContent = sec.name;
+        sectionBadge.style.backgroundColor = sec.color;
+        sectionBadge.style.color = sec.color === '#ff1e42' ? '#ffffff' : '#000000';
+        scrubberSectionHint.textContent = sec.name;
+
+        // Handle Instrumental Break (112.9s - 146.8s)
+        if (sec.isInstrumental) {
+          lyricContainer.classList.add('hidden');
+          breakdownContainer.classList.remove('hidden');
+          breakdownContainer.classList.add('flex');
+          return;
+        } else {
+          lyricContainer.classList.remove('hidden');
+          breakdownContainer.classList.add('hidden');
+          breakdownContainer.classList.remove('flex');
+        }
+
+        // Find active timed line
+        let activeIdx = -1;
+        for (let i = 0; i < TIMED_LINES.length; i++) {
+          if (t >= TIMED_LINES[i].start && t < TIMED_LINES[i].end) {
+            activeIdx = i;
+            break;
+          }
+        }
+
+        if (activeIdx === -1) {
+          if (t >= TRACK_DURATION - 0.1) {
+            activeLineEl.innerHTML = '<span class="text-emerald-400">SOUND SYSTEM COMPLETE // BAUSTELLE CLEAR</span>';
+            nextLineEl.textContent = 'PRESS RESTART TO RUN IT BACK';
+          }
+          return;
+        }
+
+        const line = TIMED_LINES[activeIdx];
+        const nextLine = TIMED_LINES[activeIdx + 1];
+
+        // Render line words if line changed
+        if (activeIdx !== lastRenderedLineIndex) {
+          lastRenderedLineIndex = activeIdx;
+          activeLineEl.innerHTML = line.words
+            .map((w, idx) => `<span class="word-span" data-widx="${idx}">${w}</span>`)
+            .join('');
+
+          if (nextLine) {
+            nextLineEl.textContent = `NEXT: ${nextLine.text}`;
+          } else {
+            nextLineEl.textContent = 'NEXT: OUTRO COMPLETE';
+          }
+        }
+
+        // Calculate active word index smoothly across the line duration
+        const progress = Math.max(0, Math.min(0.999, (t - line.start) / (line.end - line.start)));
+        const activeWordIdx = Math.floor(progress * line.words.length);
+        const wordKey = `${activeIdx}-${activeWordIdx}`;
+
+        if (wordKey !== lastActiveWordKey) {
+          lastActiveWordKey = wordKey;
+          const spans = activeLineEl.querySelectorAll('.word-span');
+          spans.forEach((span, idx) => {
+            span.classList.remove('word-active', 'word-past', 'word-booyaka');
+            if (idx < activeWordIdx) {
+              span.classList.add('word-past');
+            } else if (idx === activeWordIdx) {
+              const cleanWord = line.words[idx].toLowerCase().replace(/[^a-z]/g, '');
+              if (cleanWord === 'booyaka') {
+                span.classList.add('word-booyaka');
+                if (isPlaying) triggerBooyakaEffect();
+              } else {
+                span.classList.add('word-active');
+              }
+            }
+          });
+        }
+      }
+
+      // =========================================================================
+      // 9. REAL-TIME CANVAS VISUALIZER (AUTOBAHN + SUB-BASS + BREAKBEAT BARS)
+      // =========================================================================
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      function getAudioEnergies(t, isBreakdown) {
+        // Real Web Audio API frequencies when an audio file is loaded
+        if (hasLoadedAudio && analyser && freqData && isPlaying) {
+          analyser.getByteFrequencyData(freqData);
+          let bassSum = 0;
+          for (let i = 0; i < 8; i++) bassSum += freqData[i];
+          const bass = bassSum / (8 * 255);
+
+          let midSum = 0;
+          for (let i = 8; i < 40; i++) midSum += freqData[i];
+          const mid = midSum / (32 * 255);
+
+          return { bass, mid, spectrum: freqData };
+        }
+
+        // Procedural 170 BPM Ragga Jungle beat-driven fallback
+        const beatPos = (t / BEAT_DURATION) % 1;
+        const kickEnv = Math.pow(1 - beatPos, 3.2);
+        const amenChop = Math.abs(Math.sin(t * Math.PI * (BPM / 15))) * 0.55 + Math.abs(Math.cos(t * Math.PI * (BPM / 30))) * 0.45;
+        const boost = isBreakdown ? 1.35 : 1.0;
+
+        const bass = isPlaying ? Math.min(1, kickEnv * 0.92 * boost) : 0.12;
+        const mid = isPlaying ? Math.min(1, amenChop * 0.78 * boost) : 0.08;
+
+        const fakeSpec = new Uint8Array(64);
+        for (let i = 0; i < 64; i++) {
+          if (!isPlaying) {
+            fakeSpec[i] = 15 + Math.sin(i * 0.3 + performance.now() * 0.002) * 8;
+          } else {
+            const wave = Math.sin(i * 0.42 - t * 18) * 0.5 + 0.5;
+            const chop = ((i + Math.floor(t * 16)) % 3 === 0) ? 1.25 : 0.8;
+            fakeSpec[i] = Math.min(255, (bass * 140 + mid * 110 * wave) * chop * boost);
+          }
+        }
+        return { bass, mid, spectrum: fakeSpec };
+      }
+
+      function drawVisualizer(t, dt) {
+        const w = canvas.width;
+        const h = canvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+
+        const sec = getCurrentSection(t);
+        const isBreakdown = Boolean(sec.isInstrumental);
+        const { bass, mid, spectrum } = getAudioEnergies(t, isBreakdown);
+
+        // 1. Dark Asphalt Background with subtle radial vignette
+        const bgGrad = ctx.createRadialGradient(cx, cy, 20, cx, cy, Math.max(w, h) * 0.75);
+        bgGrad.addColorStop(0, isBreakdown ? '#171206' : '#0f1318');
+        bgGrad.addColorStop(1, '#050608');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 2. Perspective Autobahn Highway Grid
+        const horizonY = h * 0.52;
+        const roadSpeed = isPlaying ? (isBreakdown ? 5.2 : 3.2) * (1 + bass * 0.6) : 0.35;
+        roadOffset = (roadOffset + dt * roadSpeed) % 1;
+
+        ctx.save();
+        // Horizon glow
+        const hGlow = ctx.createLinearGradient(0, horizonY - 40, 0, horizonY + 80);
+        hGlow.addColorStop(0, 'rgba(0, 255, 102, 0)');
+        hGlow.addColorStop(0.5, isBreakdown ? 'rgba(255, 204, 0, 0.22)' : 'rgba(0, 255, 102, 0.14)');
+        hGlow.addColorStop(1, 'rgba(255, 30, 66, 0)');
+        ctx.fillStyle = hGlow;
+        ctx.fillRect(0, horizonY - 40, w, 120);
+
+        // Perspective Lane Lines
+        const laneCount = 8;
+        ctx.lineWidth = 1.5;
+        for (let i = -laneCount; i <= laneCount; i++) {
+          const spread = i / laneCount;
+          ctx.beginPath();
+          ctx.moveTo(cx + spread * (w * 0.08), horizonY);
+          ctx.lineTo(cx + spread * (w * 1.45), h);
+          ctx.strokeStyle = i === 0
+            ? 'rgba(255, 204, 0, 0.38)'
+            : (Math.abs(i) === 3 ? 'rgba(0, 255, 102, 0.28)' : 'rgba(255, 255, 255, 0.08)');
+          ctx.stroke();
+        }
+
+        // Moving horizontal road dashes (perspective)
+        const rows = 10;
+        for (let r = 0; r < rows; r++) {
+          const z = (r + roadOffset) / rows;
+          const y = horizonY + Math.pow(z, 2.2) * (h - horizonY);
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.strokeStyle = `rgba(255, 204, 0, ${0.04 + z * 0.16})`;
+          ctx.lineWidth = 1 + z * 2;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 3. Pulsing Sub-Bass Speaker Rings
+        const baseRadius = Math.min(w, h) * 0.18;
+        const ringCount = isBreakdown ? 5 : 3;
+        for (let i = 0; i < ringCount; i++) {
+          const r = baseRadius + i * 38 + bass * (isBreakdown ? 75 : 48);
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          const ringColors = ['#00ff66', '#ffcc00', '#ff1e42'];
+          ctx.strokeStyle = ringColors[i % ringColors.length];
+          ctx.globalAlpha = Math.max(0.08, (0.38 - i * 0.07) + bass * 0.35);
+          ctx.lineWidth = 2 + bass * 4;
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        // Shockwave Rings (from BOOYAKA & heavy beats)
+        for (let i = rings.length - 1; i >= 0; i--) {
+          const rg = rings[i];
+          rg.radius += dt * 780;
+          rg.alpha -= dt * 1.6;
+          if (rg.alpha <= 0) {
+            rings.splice(i, 1);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.arc(cx, cy, rg.radius, 0, Math.PI * 2);
+          ctx.strokeStyle = rg.color;
+          ctx.globalAlpha = Math.max(0, rg.alpha);
+          ctx.lineWidth = rg.lineWidth;
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        // 4. Frantic Breakbeat Spectrum Bars (Bottom Anchored, Mirrored)
+        const barCount = Math.min(48, spectrum.length);
+        const halfW = w / 2;
+        const barW = halfW / barCount;
+        const maxBarH = h * (isBreakdown ? 0.34 : 0.22);
+
+        for (let i = 0; i < barCount; i++) {
+          const val = spectrum[i] / 255;
+          const barH = Math.max(4, val * maxBarH);
+          const hueColor = i < barCount * 0.33
+            ? '#00ff66'
+            : (i < barCount * 0.66 ? '#ffcc00' : '#ff1e42');
+
+          ctx.fillStyle = hueColor;
+          ctx.globalAlpha = 0.28 + val * 0.55;
+
+          // Right side from center
+          ctx.fillRect(cx + i * barW + 1, h - barH, Math.max(2, barW - 2), barH);
+          // Left side mirrored from center
+          ctx.fillRect(cx - (i + 1) * barW + 1, h - barH, Math.max(2, barW - 2), barH);
+        }
+        ctx.globalAlpha = 1;
+
+        // 5. Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.96;
+          p.vy *= 0.96;
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.life;
+          ctx.fillRect(p.x, p.y, p.size, p.size);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // =========================================================================
+      // 10. MAIN ANIMATION LOOP (170 BPM SYNC)
+      // =========================================================================
+      function animate(now) {
+        const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+
+        if (isPlaying) {
+          if (hasLoadedAudio && !audioPlayer.paused) {
+            currentTime = audioPlayer.currentTime;
+          } else {
+            currentTime += dt;
+          }
+
+          if (currentTime >= TRACK_DURATION) {
+            currentTime = TRACK_DURATION;
+            pauseTrack();
+          }
+
+          timelineScrubber.value = currentTime;
+          currentTimeDisplay.textContent = formatTime(currentTime);
+          updateLyricsUI(currentTime);
+
+          // 170 BPM Beat Pulse Trigger
+          const beatIdx = Math.floor(currentTime / BEAT_DURATION);
+          if (beatIdx !== lastBeatIndex) {
+            lastBeatIndex = beatIdx;
+
+            // Pulse BPM dot & Hazard Stripes
+            bpmDot.style.transform = 'scale(1.55)';
+            topHazard.classList.add('hazard-pulse');
+            bottomHazard.classList.add('hazard-pulse');
+
+            const sec = getCurrentSection(currentTime);
+            if (sec.isInstrumental && beatIdx % 2 === 0) {
+              spawnParticles(14, 9, ['#ffcc00', '#00ff66', '#ff1e42']);
+              rings.push({
+                radius: 40,
+                maxRadius: 400,
+                alpha: 0.6,
+                color: '#ffcc00',
+                lineWidth: 3
+              });
+            }
+
+            setTimeout(() => {
+              bpmDot.style.transform = 'scale(1)';
+              topHazard.classList.remove('hazard-pulse');
+              bottomHazard.classList.remove('hazard-pulse');
+            }, 95);
+          }
+        }
+
+        drawVisualizer(currentTime, dt);
+        requestAnimationFrame(animate);
+      }
+
+      // =========================================================================
+      // 11. BOOTSTRAP ON WINDOW LOAD
+      // =========================================================================
+      window.onload = function () {
+        resizeCanvas();
+        buildSectionMarkers();
+        updateLyricsUI(0);
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>

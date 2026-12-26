@@ -1,7 +1,7 @@
 "use strict";
 (() => {
   const audio = document.getElementById("poster-audio");
-  const musicVideo = document.getElementById("music-video");
+  const musicVideos = document.querySelectorAll(".video-section video");
   const status = document.getElementById("status");
   const stopButton = document.getElementById("stop");
   const playAll = document.getElementById("play-all");
@@ -100,10 +100,18 @@
   });
   stopButton.addEventListener("click", () => { reset(); status.textContent = "Gestoppt. Tippe auf ein Wort."; });
   tempo.addEventListener("change", () => { audio.playbackRate = Number(tempo.value); });
-  musicVideo?.addEventListener("play", () => {
-    if (segment) stopButton.click();
-  });
-  audio.addEventListener("play", () => musicVideo?.pause());
+  function pauseVideos(activeVideo) {
+    for (const video of musicVideos) {
+      if (video !== activeVideo) video.pause();
+    }
+  }
+  for (const video of musicVideos) {
+    video.addEventListener("play", () => {
+      pauseVideos(video);
+      if (segment) stopButton.click();
+    });
+  }
+  audio.addEventListener("play", () => pauseVideos());
   audio.addEventListener("playing", showSubtitle);
   audio.addEventListener("pause", clearSubtitle);
   audio.addEventListener("waiting", clearSubtitle);
