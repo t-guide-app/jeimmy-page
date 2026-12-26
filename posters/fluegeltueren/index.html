@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="de-DE" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101622">
+  <meta name="description" content="Fahrzeug oder Flugzeug? Ein sprechendes Poster über einen roten MG mit Flügeltüren.">
+  <title>Fahrzeug oder Flugzeug? · Jeimmy.page</title>
+  <link rel="stylesheet" href="../../style.css?v=mg">
+  <link rel="stylesheet" href="poster.css">
+  <script src="../../app.js?v=busfaga" defer></script>
+</head>
+<body class="mg-page">
+  <main class="mg-main">
+    <nav class="mg-nav" aria-label="Navigation">
+      <a href="../../">← Jeimmy.page</a>
+    </nav>
+    <div class="poster car-poster" aria-labelledby="poster-title">
+      <img src="poster.webp" width="1024" height="1536" fetchpriority="high"
+           alt="Roter MG mit geöffneten Flügeltüren auf nasser Fahrbahn. Am Abendhimmel fliegt ein Flugzeug über die Autobahnausfahrt.">
+      <div class="poster-headline">
+        <p>Ein Auto mit Flügeltüren</p>
+        <h1 id="poster-title">Fahrzeug oder <span>Flugzeug?</span></h1>
+      </div>
+      <button type="button" class="word-pin pin-flugzeug" data-clip="flugzeug" data-label="Flugzeug" aria-label="Flugzeug anhören">Flugzeug</button>
+      <button type="button" class="word-pin pin-tueren" data-clip="fluegeltueren" data-label="Flügeltüren" aria-label="Flügeltüren anhören">Flügeltüren</button>
+      <button type="button" class="word-pin pin-ausfahrt" data-clip="autobahnausfahrt" data-label="Autobahnausfahrt" aria-label="Autobahnausfahrt anhören">Autobahnausfahrt</button>
+      <button type="button" class="word-pin pin-fahrzeug" data-clip="fahrzeug" data-label="Fahrzeug" aria-label="Fahrzeug anhören">Fahrzeug</button>
+      <button type="button" class="word-pin pin-fahrbahn" data-clip="fahrbahn" data-label="Fahrbahn" aria-label="Fahrbahn anhören">Fahrbahn</button>
+      <button type="button" class="word-pin pin-landung" data-clip="landung" data-label="Landung" aria-label="Landung anhören">Landung</button>
+    </div>
+
+    <section class="mg-listen" aria-label="Audiosteuerung">
+      <div class="controls">
+        <button type="button" class="primary" data-clip="ganzer-text" data-label="Ganzer Text">▶ Ganzen Text anhören</button>
+        <button type="button" id="play-all">Wörter anhören</button>
+        <button type="button" id="stop" disabled>■ Stopp</button>
+        <label class="tempo" for="tempo">Tempo <select id="tempo"><option value="1">Normal</option><option value="0.8">Langsam</option></select></label>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite">Tippe auf ein Wort, um es zu hören.</p>
+    </section>
+
+    <article class="mg-story" aria-labelledby="story-title">
+      <h2 id="story-title">Der Text zum Poster</h2>
+      <p>Ein Auto mit <button type="button" data-vocabulary data-clip="fluegeltueren" data-label="Flügeltüren" aria-label="Flügeltüren anhören">Flügeltüren</button> – ist das ein <button type="button" data-vocabulary data-clip="fahrzeug" data-label="Fahrzeug" aria-label="Fahrzeug anhören">Fahrzeug</button> oder ein <button type="button" data-vocabulary data-clip="flugzeug" data-label="Flugzeug" aria-label="Flugzeug anhören">Flugzeug</button>?</p>
+      <p>Keine Angst! Ein normaler <button type="button" data-vocabulary data-clip="fuehrerschein" data-label="Führerschein" aria-label="Führerschein anhören">Führerschein</button> reicht, um den MG mit Flügeltüren zu fahren.</p>
+      <p>Gefährlich wird es nur, wenn <button type="button" data-vocabulary data-clip="unerfahrener-fahrer" data-label="der unerfahrene Fahrer" aria-label="der unerfahrene Fahrer anhören">der unerfahrene Fahrer</button> in einer <button type="button" data-vocabulary data-clip="autobahnausfahrt" data-label="Autobahnausfahrt" aria-label="Autobahnausfahrt anhören">Autobahnausfahrt</button> auf der nassen <button type="button" data-vocabulary data-clip="fahrbahn" data-label="Fahrbahn" aria-label="Fahrbahn anhören">Fahrbahn</button> <button type="button" data-vocabulary data-clip="abfliegt" data-label="abfliegt" aria-label="abfliegt anhören">abfliegt</button>. Dann wird aus dem Fahrzeug ein Flugzeug.</p>
+      <p>Aber die Fahrt führt dann ins Nichts – und die <button type="button" data-vocabulary data-clip="landung" data-label="Landung" aria-label="Landung anhören">Landung</button> wird hart.</p>
+    </article>
+
+    <footer>
+      <p>Stimme: KI-generiert · Deutsch · Cedar</p>
+      <details><summary>Alle Wörter als Liste</summary><div id="word-list" class="word-list"></div></details>
+    </footer>
+    <div class="subtitle" id="subtitle" role="status" aria-live="polite" aria-atomic="true" hidden><span id="subtitle-text"></span></div>
+    <audio id="poster-audio" preload="metadata"></audio>
+    <noscript><p class="notice">Bitte aktiviere JavaScript, um die Wörter anzuhören.</p></noscript>
+  </main>
+</body>
+</html>

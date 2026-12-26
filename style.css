@@ -68,6 +68,25 @@ main { width: min(100%, 1024px); margin-inline: auto; }
 .site-hearts span:first-child { transform: rotate(-15deg); }
 .site-hearts span:nth-child(2) { color: #ff8da5; font-size: 1.32em; }
 .site-hearts span:last-child { transform: rotate(15deg); }
+.poster-entry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(10px, 2.5vw, 20px);
+  padding: 12px clamp(14px, 3vw, 26px);
+  border-block-end: 1px solid #424553;
+  background: #1e2534;
+  color: #fff1e0;
+  text-decoration: none;
+  font-size: clamp(16px, 3.2vw, 23px);
+  font-weight: 750;
+  line-height: 1.16;
+}
+.poster-entry img { display: block; width: clamp(62px, 11vw, 84px); height: 58px; object-fit: cover; object-position: center 70%; border-radius: 7px; }
+.poster-entry-label { display: block; margin-bottom: 4px; color: #ffc798; font-size: 12px; font-weight: 650; }
+.poster-entry-arrow { color: #ffc798; }
+.poster-entry:hover { background: #2b3447; }
+.poster-entry:focus-visible { outline: 3px solid #ffc798; outline-offset: -3px; }
 .video-section {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
@@ -139,4 +158,4 @@ summary { cursor: pointer; font-size: 14px; }
 .subtitle { position: fixed; z-index: 20; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: min(880px, calc(100vw - 28px)); padding: 14px 22px; border: 1px solid rgb(255 255 255 / 28%); border-radius: 12px; background: rgb(10 11 15 / 94%); color: #fff; box-shadow: 0 8px 32px rgb(0 0 0 / 45%); font-size: clamp(18px, 2.4vw, 28px); font-weight: 650; line-height: 1.4; text-align: center; overflow-wrap: anywhere; pointer-events: none; }
 .subtitle[hidden] { display: none; }
 @media (max-width: 480px) { .toolbar { padding: 19px 14px 14px; } .controls { gap: 8px; } .controls button { padding-inline: 12px; } .tempo { margin-left: 0; } footer { padding-inline: 14px; } }
-@media print { .site-header, .video-section, .toolbar, footer, .subtitle { display: none; } :root { background: white; } main { width: 100%; } }
+@media print { .site-header, .poster-entry, .video-section, .toolbar, footer, .subtitle { display: none; } :root { background: white; } main { width: 100%; } }
